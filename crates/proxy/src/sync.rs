@@ -99,6 +99,7 @@ async fn enroll_if_needed(state: &AppState) -> Result<()> {
         hostname,
         version: env!("CARGO_PKG_VERSION").to_string(),
         attestation: serde_json::json!({}),
+        public_url: state.config.public_url.clone(),
     };
     drop(keypair);
 
@@ -133,6 +134,7 @@ async fn reenroll_if_needed(state: &AppState) -> Result<()> {
         hostname: state.config.reported_hostname.clone(),
         version: env!("CARGO_PKG_VERSION").to_string(),
         attestation: serde_json::json!({}),
+        public_url: state.config.public_url.clone(),
     };
 
     let response = post_proxy_enroll(state, body).await?;
@@ -283,6 +285,7 @@ pub async fn heartbeat_once(state: Arc<AppState>) -> Result<()> {
         uptime_secs: state.started_at.elapsed().as_secs(),
         hostname,
         rate_limits: state.list_limited_rate_limits(),
+        public_url: state.config.public_url.clone(),
     };
     let body_bytes = serde_json::to_vec(&body)?;
     let keypair = state.keypair.read().await;

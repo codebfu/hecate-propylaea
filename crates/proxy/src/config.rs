@@ -111,6 +111,9 @@ pub struct Config {
     pub force_reenroll: bool,
     /// Hostname reported to Hecate (enroll/heartbeat). Prefer the host OS name over the container id.
     pub reported_hostname: String,
+    /// Agent-facing base URL of this proxy (`PUBLIC_URL`), reported to Hecate so the UI
+    /// can build enrollment commands and QR codes that point agents at this proxy.
+    pub public_url: Option<String>,
     pub sync_interval_secs: u64,
     pub heartbeat_interval_secs: u64,
     pub insecure_skip_tls_verify: bool,
@@ -161,6 +164,7 @@ impl Config {
                 .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
                 .unwrap_or(false),
             reported_hostname: resolve_reported_hostname(),
+            public_url: parse_public_url(env::var("PUBLIC_URL").ok().as_deref())?,
             sync_interval_secs: env::var("SYNC_INTERVAL_SECS")
                 .ok()
                 .and_then(|v| v.parse().ok())
@@ -183,6 +187,16 @@ impl Config {
                 .unwrap_or(4 * 1024 * 1024 * 1024),
             trusted_proxy_cidrs: parse_trusted_proxy_cidrs()?,
         })
+    }
+}
+
+/// Parse the optional `PUBLIC_URL` (https only, normalized without trailing slash).
+fn parse_public_url(raw: Option<&str>) -> Result<Option<String>> {
+    match raw.map(str::trim).filter(|value| !value.is_empty()) {
+        None => Ok(None),
+        Some(value) => hecate_protocol::proxy::normalize_public_url(value)
+            .map(Some)
+            .map_err(|error| anyhow::anyhow!("PUBLIC_URL: {error}")),
     }
 }
 
@@ -241,6 +255,18 @@ fn read_hostname_file(path: &Path) -> Option<String> {
 mod tests {
     use super::*;
     use std::io::Write;
+
+    #[test]
+    fn public_url_is_optional_https() {
+        assert_eq!(parse_public_url(None).unwrap(), None);
+        assert_eq!(parse_public_url(Some(" ")).unwrap(), None);
+        assert_eq!(
+            parse_public_url(Some("https://Edge.example:8443/")).unwrap().as_deref(),
+            Some("https://edge.example:8443")
+        );
+        let error = parse_public_url(Some("http://edge.example")).unwrap_err().to_string();
+        assert!(error.starts_with("PUBLIC_URL:"), "{error}");
+    }
 
     #[test]
     fn read_hostname_file_takes_first_line() {

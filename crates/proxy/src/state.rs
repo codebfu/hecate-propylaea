@@ -291,6 +291,7 @@ mod tests {
             enrollment_token: None,
             force_reenroll: false,
             reported_hostname: "test".into(),
+            public_url: None,
             sync_interval_secs: 30,
             heartbeat_interval_secs: 60,
             insecure_skip_tls_verify: false,
