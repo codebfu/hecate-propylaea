@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 — 2026-12-06
+
+### Added
+
+- `PUBLIC_URL`: agent-facing https URL of the proxy, validated at startup and reported to Hecate at enrollment and in heartbeats so the UI can build enrollment commands and QR codes that target this proxy (requires a Hecate release with proxy public URLs; older servers ignore the field).
 
 ## 1.1.1 — 2026-11-05
 

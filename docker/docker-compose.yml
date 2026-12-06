@@ -13,6 +13,7 @@ services:
       API_KEY_PEPPER: ${API_KEY_PEPPER:-dev-api-key-pepper-change-me}
       PROXY_ENROLLMENT_TOKEN: ${PROXY_ENROLLMENT_TOKEN:-}
       PROPYLAEA_HOSTNAME: ${PROPYLAEA_HOSTNAME:-}
+      PUBLIC_URL: ${PUBLIC_URL:-}
       PROXY_KEY_PATH: /var/lib/hecate-propylaea/proxy.key
       PROXY_ID_PATH: /var/lib/hecate-propylaea/proxy_id
       SYNC_INTERVAL_SECS: ${SYNC_INTERVAL_SECS:-30}

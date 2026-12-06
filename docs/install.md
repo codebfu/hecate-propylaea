@@ -3,6 +3,7 @@
 1. Build or pull the image (`make docker-build` or registry `…/hecate/hecate-propylaea:propylaea-master`).
 2. Place TLS certs for Caddy (`cert.pem` / `key.pem`).
 3. Set env: `UPSTREAM_HECATE_URL`, `API_KEY_PEPPER` (identical to Hecate), and `PROXY_ENROLLMENT_TOKEN` for first start.
+   Set `PUBLIC_URL` to the https URL agents use to reach this proxy (e.g. `https://edge.example:18443`): Hecate then offers it when creating enrollment tokens (command and QR code). An administrator can override it in Hecate → **Proxies**.
 4. Run compose with Caddy publishing host port **18443**.
 5. In Hecate UI → **Proxies**, approve the new proxy if auto-approve is off.
 6. Clear `PROXY_ENROLLMENT_TOKEN` after enroll; identity persists under the data volume.
